@@ -9,6 +9,7 @@ const I18N = {
     appTitle: '已归档对话',
     reloadCache: '刷新缓存',
     syncLatest: '同步最新',
+    syncing: '同步中…',
     exportMd: '导出 MD',
     searchPlaceholder: '搜索标题、摘要、标签、项目或 ID…',
     clearSearch: '清空搜索',
@@ -21,6 +22,7 @@ const I18N = {
     selectAll: '全选',
     selectedCount: (n) => `已选 ${n} 条`,
     batchRestore: '批量取消归档',
+    batchRestoring: '批量恢复中…',
     clearSelection: '清空选择',
     globalBanner:
       '当前为侧边栏浏览模式，可随时搜索、按标签/项目筛选和复制指令；在任意对话右侧栏打开「Archived」或发送「打开已归档对话面板」支持一键同步、打标签与恢复。',
@@ -40,6 +42,7 @@ const I18N = {
     noMatchTitle: '没有匹配的已归档对话',
     noMatchDesc: (n) => `换个关键词、标签或项目试试，或清除筛选查看全部 ${n} 条记录。`,
     syncMeta: (dt, rel, total) => `上次同步：${dt}（${rel}） | 总对话 ${total} 条`,
+    staleHint: '（缓存距今较久，可点同步）',
     notSynced: '尚未同步本地对话列表',
     unknownTime: '未知时间',
     justNow: '刚刚',
@@ -49,10 +52,13 @@ const I18N = {
     pinned: '置顶',
     starred: '星标',
     restore: '恢复',
+    restoring: '恢复中…',
     restoreTitle: '取消归档并恢复回左侧主列表',
     openLink: '打开链接',
+    openingLink: '发送中…',
     openLinkTitle: '在当前对话中发送可点击的直达链接',
     editTags: '标签',
+    savingTags: '保存中…',
     editTagsTitle: '为这条对话添加或修改标签',
     copyCmd: '复制恢复指令',
     copyCmdTitle: '复制恢复指令，粘贴到任意对话即可取消归档',
@@ -98,6 +104,7 @@ const I18N = {
     appTitle: 'Archived Conversations',
     reloadCache: 'Reload Cache',
     syncLatest: 'Sync Latest',
+    syncing: 'Syncing…',
     exportMd: 'Copy MD',
     searchPlaceholder: 'Search title, summary, tags, project, or ID…',
     clearSearch: 'Clear search',
@@ -110,6 +117,7 @@ const I18N = {
     selectAll: 'Select all',
     selectedCount: (n) => `${n} selected`,
     batchRestore: 'Unarchive Selected',
+    batchRestoring: 'Unarchiving…',
     clearSelection: 'Clear',
     globalBanner:
       'Sidebar read-only view: search, filter by tags or project, or copy commands anytime. Open "Archived" in any chat side pane for one-click sync, tagging, and restore.',
@@ -129,6 +137,7 @@ const I18N = {
     noMatchTitle: 'No matching conversations',
     noMatchDesc: (n) => `Try a different keyword, tag, or project, or reset filters to view all ${n} items.`,
     syncMeta: (dt, rel, total) => `Last synced: ${dt} (${rel}) | ${total} total chats`,
+    staleHint: ' (may be stale)',
     notSynced: 'Not synced yet',
     unknownTime: 'Unknown',
     justNow: 'just now',
@@ -138,10 +147,13 @@ const I18N = {
     pinned: 'Pinned',
     starred: 'Starred',
     restore: 'Unarchive',
+    restoring: 'Unarchiving…',
     restoreTitle: 'Unarchive and restore to the main sidebar list',
     openLink: 'Open Link',
+    openingLink: 'Sending…',
     openLinkTitle: 'Post a clickable conversation link in the current chat',
     editTags: 'Tags',
+    savingTags: 'Saving…',
     editTagsTitle: 'Add or edit tags on this conversation',
     copyCmd: 'Copy Restore Cmd',
     copyCmdTitle: 'Copy restore prompt to paste into any conversation',
@@ -217,10 +229,14 @@ const state = {
   canMessage: false,
   loading: true,
   busyAction: false,
+  syncing: false,
+  syncTimer: null,
+  pendingIds: new Map(),
+  pendingTimers: new Map(),
   toastTimer: null,
 };
 
-const app = new App({ name: 'Archived Conversations', version: '1.2.0' }, {});
+const app = new App({ name: 'Archived Conversations', version: '1.2.1' }, {});
 
 function t() {
   return I18N[state.lang] || I18N.en;
@@ -349,8 +365,41 @@ function parseTagInput(raw) {
   );
 }
 
+function markPending(ids, kind, timeoutMs = 20000) {
+  for (const id of ids) {
+    state.pendingIds.set(id, kind);
+    clearTimeout(state.pendingTimers.get(id));
+    state.pendingTimers.set(
+      id,
+      setTimeout(() => {
+        state.pendingIds.delete(id);
+        state.pendingTimers.delete(id);
+        render();
+      }, timeoutMs)
+    );
+  }
+  render();
+}
+
+function clearAllPending() {
+  for (const timer of state.pendingTimers.values()) clearTimeout(timer);
+  state.pendingTimers.clear();
+  state.pendingIds.clear();
+  clearTimeout(state.syncTimer);
+  state.syncTimer = null;
+  state.syncing = false;
+}
+
+function isCacheStale(iso) {
+  if (!iso) return true;
+  const ts = new Date(iso).getTime();
+  if (Number.isNaN(ts)) return false;
+  return Date.now() - ts > 5 * 60 * 1000;
+}
+
 function applySnapshot(data) {
   if (!data || typeof data !== 'object') return;
+  clearAllPending();
   state.conversations = Array.isArray(data.conversations) ? data.conversations : [];
   state.tagStats = data.tagStats || computeLocalTagStats(state.conversations);
   state.projectStats = Array.isArray(data.projectStats)
@@ -535,9 +584,9 @@ function renderStaticChrome() {
 
   const syncBtn = el('btn-sync');
   if (syncBtn) {
-    syncBtn.textContent = s.syncLatest;
+    syncBtn.textContent = state.syncing ? s.syncing : s.syncLatest;
     syncBtn.style.display = state.canMessage ? 'inline-flex' : 'none';
-    syncBtn.disabled = state.busyAction;
+    syncBtn.disabled = state.busyAction || state.syncing;
   }
 
   const exportBtn = el('btn-export');
@@ -579,7 +628,11 @@ function renderStaticChrome() {
   }
 
   const batchRestoreBtn = el('btn-batch-unarchive');
-  if (batchRestoreBtn) batchRestoreBtn.textContent = s.batchRestore;
+  if (batchRestoreBtn) {
+    const anySelectedPending = Array.from(state.selectedIds).some((id) => state.pendingIds.has(id));
+    batchRestoreBtn.textContent = anySelectedPending ? s.batchRestoring : s.batchRestore;
+    batchRestoreBtn.disabled = anySelectedPending;
+  }
   const batchClearBtn = el('btn-batch-clear');
   if (batchClearBtn) batchClearBtn.textContent = s.clearSelection;
 }
@@ -693,11 +746,12 @@ function render() {
   const metaEl = el('sync-meta');
   if (metaEl) {
     if (state.syncedAt) {
-      metaEl.textContent = s.syncMeta(
+      const base = s.syncMeta(
         formatDateTime(state.syncedAt),
         formatRelative(state.syncedAt),
         state.totalConversations
       );
+      metaEl.textContent = isCacheStale(state.syncedAt) ? `${base}${s.staleHint}` : base;
     } else {
       metaEl.textContent = s.notSynced;
     }
@@ -789,6 +843,8 @@ function render() {
       const checked = state.selectedIds.has(c.id);
       const expanded = state.expandedIds.has(c.id);
       const editingTags = state.editingTagId === c.id;
+      const pendingKind = state.pendingIds.get(c.id) || null;
+      const isPending = Boolean(pendingKind);
       const projKey = normalizeProjectKey(c.projectId);
       const projName = formatProjectName(projKey);
 
@@ -818,12 +874,12 @@ function render() {
       const showSummary = c.summary && c.summary !== c.title;
 
       return `
-        <article class="card${checked ? ' selected' : ''}" data-id="${escapeHtml(c.id)}">
+        <article class="card${checked ? ' selected' : ''}${isPending ? ' pending' : ''}" data-id="${escapeHtml(c.id)}">
           <div class="card-main">
             ${
               state.canMessage
                 ? `<label class="checkbox-cell" title="${escapeHtml(s.selectThis)}">
-                     <input type="checkbox" class="row-cb" data-id="${escapeHtml(c.id)}" ${checked ? 'checked' : ''} />
+                     <input type="checkbox" class="row-cb" data-id="${escapeHtml(c.id)}" ${checked ? 'checked' : ''} ${isPending ? 'disabled' : ''} />
                    </label>`
                 : ''
             }
@@ -839,11 +895,11 @@ function render() {
                   ${badgesHtml}
                 </div>
                 <div class="card-actions">
-                  <button class="btn sm${editingTags ? ' primary' : ''}" data-action="edit-tags" data-id="${escapeHtml(c.id)}" title="${escapeHtml(s.editTagsTitle)}">${escapeHtml(s.editTags)}</button>
+                  <button class="btn sm${editingTags ? ' primary' : ''}" data-action="edit-tags" data-id="${escapeHtml(c.id)}" title="${escapeHtml(s.editTagsTitle)}" ${isPending ? 'disabled' : ''}>${escapeHtml(pendingKind === 'tag' ? s.savingTags : s.editTags)}</button>
                   ${
                     state.canMessage
-                      ? `<button class="btn primary sm" data-action="unarchive" data-id="${escapeHtml(c.id)}" title="${escapeHtml(s.restoreTitle)}">${escapeHtml(s.restore)}</button>
-                         <button class="btn sm" data-action="open-link" data-id="${escapeHtml(c.id)}" title="${escapeHtml(s.openLinkTitle)}">${escapeHtml(s.openLink)}</button>`
+                      ? `<button class="btn primary sm" data-action="unarchive" data-id="${escapeHtml(c.id)}" title="${escapeHtml(s.restoreTitle)}" ${isPending ? 'disabled' : ''}>${escapeHtml(pendingKind === 'unarchive' ? s.restoring : s.restore)}</button>
+                         <button class="btn sm" data-action="open-link" data-id="${escapeHtml(c.id)}" title="${escapeHtml(s.openLinkTitle)}" ${isPending ? 'disabled' : ''}>${escapeHtml(pendingKind === 'link' ? s.openingLink : s.openLink)}</button>`
                       : `<button class="btn sm" data-action="copy-cmd" data-id="${escapeHtml(c.id)}" title="${escapeHtml(s.copyCmdTitle)}">${escapeHtml(s.copyCmd)}</button>`
                   }
                   <button class="btn ghost sm" data-action="toggle-detail" data-id="${escapeHtml(c.id)}">${escapeHtml(expanded ? s.collapse : s.expand)}</button>
@@ -923,6 +979,14 @@ function bindEvents() {
   });
 
   el('btn-sync')?.addEventListener('click', () => {
+    if (state.syncing) return;
+    state.syncing = true;
+    clearTimeout(state.syncTimer);
+    state.syncTimer = setTimeout(() => {
+      state.syncing = false;
+      renderStaticChrome();
+    }, 20000);
+    renderStaticChrome();
     sendActionMessage(
       '[archived-conversations:sync] Sync the latest archived conversations list and refresh the panel.',
       t().toastSyncSent
@@ -958,8 +1022,9 @@ function bindEvents() {
   });
 
   el('btn-batch-unarchive')?.addEventListener('click', () => {
-    const ids = Array.from(state.selectedIds);
+    const ids = Array.from(state.selectedIds).filter((id) => !state.pendingIds.has(id));
     if (ids.length === 0) return;
+    markPending(ids, 'unarchive');
     sendActionMessage(
       `[archived-conversations:unarchive] ${ids.join(' ')}\nUnarchive these ${ids.length} conversations and refresh the panel.`,
       t().toastBatchSent(ids.length)
@@ -1058,10 +1123,12 @@ function bindEvents() {
       }
       const cmd = `[archived-conversations:tag] ${id} ${finalTags.join(',')}\nUpdate tags on conversation "${item.title}" and refresh the panel.`;
       state.editingTagId = null;
-      render();
       if (state.canMessage) {
+        if (state.pendingIds.has(id)) return;
+        markPending([id], 'tag');
         sendActionMessage(cmd, t().toastTagSent(finalTags));
       } else {
+        render();
         copyText(cmd, t().toastTagCopied);
       }
     } else if (action === 'toggle-detail') {
@@ -1076,11 +1143,15 @@ function bindEvents() {
         t().toastCopiedCmd
       );
     } else if (action === 'unarchive') {
+      if (state.pendingIds.has(id)) return;
+      markPending([id], 'unarchive');
       sendActionMessage(
         `[archived-conversations:unarchive] ${id}\nUnarchive conversation "${item.title}" and refresh the panel.`,
         t().toastRestoreSent(item.title)
       );
     } else if (action === 'open-link') {
+      if (state.pendingIds.has(id)) return;
+      markPending([id], 'link', 8000);
       sendActionMessage(
         `[archived-conversations:open-link] ${id} | ${item.title}\nPost a clickable conversation link for this archived thread.`,
         t().toastLinkSent

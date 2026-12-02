@@ -1,6 +1,6 @@
 {
   "name": "antigravity-archived-conversations",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "private": true,
   "type": "module",
   "description": "Native MCP App UI plugin for Google Antigravity 2.0 to browse, search, filter by tags & projects, edit tags, and restore archived conversations.",

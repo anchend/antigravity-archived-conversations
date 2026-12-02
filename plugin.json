@@ -1,7 +1,7 @@
 {
   "name": "archived-conversations",
   "displayName": "Archived Conversations",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Browse, search, filter by tags & projects, edit tags inline, and restore archived Antigravity conversations from the left sidebar or auxiliary side pane.",
   "author": {
     "name": "anchend",

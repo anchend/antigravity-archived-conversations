@@ -6,6 +6,13 @@
         "command": "node scripts/manage-archived.mjs hook-sync",
         "timeout": 5
       }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node scripts/manage-archived.mjs hook-sync",
+        "timeout": 5
+      }
     ]
   }
 }

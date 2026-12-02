@@ -1,5 +1,9 @@
 # Antigravity Archived Conversations Plugin
 
+[![CI](https://github.com/anchend/antigravity-archived-conversations/actions/workflows/ci.yml/badge.svg)](https://github.com/anchend/antigravity-archived-conversations/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![Version](https://img.shields.io/badge/version-1.2.1-informational.svg)](./plugin.json)
+
 > **English** | [简体中文](./README.zh-CN.md)
 
 A native **MCP App UI plugin** for **Google Antigravity 2.0** that adds a dedicated **Archived Conversations** view to both the **left sidebar (full-page)** and the **right auxiliary side pane** — with instant search, **tag & project filtering**, **inline tag editing**, batch unarchive, Markdown export, and automatic light/dark theming.
@@ -98,6 +102,15 @@ Antigravity intentionally isolates MCP server subprocesses from `ANTIGRAVITY_CSR
 - **Zero credentials** are ever saved to disk or passed to the iframe.
 - Only sanitized conversation metadata (`id`, `title`, `summary`, `tags`, timestamps) is cached in `${PLUGIN_DATA}/archived-cache.json`.
 - Interactive actions in the side pane use the official `app.sendMessage()` MCP Apps capability to trigger the plugin's skill cleanly.
+
+### Known Limitations & Trade-offs
+
+Because Antigravity intentionally isolates MCP server subprocesses from `ANTIGRAVITY_CSRF_TOKEN` and does not emit archive lifecycle webhooks, this plugin stays 100% within official documented APIs (no process inspection or `.pb`/`.db` hacking), which introduces two honest trade-offs:
+
+1. **On-Demand Cache Sync (Not Millisecond Real-Time)**: Archiving a thread in Antigravity's sidebar does not push an event to plugins. Click **Sync Latest** in the side pane (or ask the assistant to sync) to refresh the cache; the UI displays a stale-cache hint after 5 minutes, and a throttled `SessionStart`/`Stop` hook refreshes automatically when the host environment permits.
+2. **Chat-Mediated Write Actions**: Clicking **Unarchive** or **Save Tags** in the side pane sends a structured prompt via `app.sendMessage()` to the active conversation, runs `scripts/manage-archived.mjs`, and refreshes the pane (taking a few seconds; buttons enter a debounced pending state to prevent accidental double-clicks). In the left sidebar (`global`) full-page view, Antigravity does not expose `message` capability, so write buttons become one-click command copy buttons.
+
+> **Tip**: If you only need instant single-thread lookup with zero latency, Antigravity's built-in **`Ctrl + K` / `Cmd + K`** search already indexes archived threads. This plugin shines when you want a **dedicated visual list**, **tag/project organization**, **batch unarchiving**, or **Markdown export**.
 
 ---
 

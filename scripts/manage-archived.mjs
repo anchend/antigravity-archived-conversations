@@ -154,7 +154,15 @@ async function main() {
   if (command === 'hook-sync') {
     if (cfg) {
       try {
-        await syncArchived(cfg, dataDir, 2500);
+        const cachePath = path.join(dataDir, 'archived-cache.json');
+        let shouldSync = true;
+        if (fs.existsSync(cachePath)) {
+          const ageMs = Date.now() - fs.statSync(cachePath).mtimeMs;
+          if (ageMs < 45_000) shouldSync = false;
+        }
+        if (shouldSync) {
+          await syncArchived(cfg, dataDir, 2500);
+        }
       } catch {}
     }
     process.stdout.write('{}\n');

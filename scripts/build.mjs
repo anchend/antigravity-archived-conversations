@@ -357,6 +357,10 @@ const html = `<!DOCTYPE html>
       background: color-mix(in srgb, var(--accent-bg) 45%, var(--bg-2));
     }
 
+    .card.pending {
+      opacity: 0.62;
+    }
+
     .card-main {
       display: flex;
       align-items: flex-start;
