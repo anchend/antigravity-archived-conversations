@@ -1,0 +1,18 @@
+{
+  "name": "archived-conversations",
+  "displayName": "Archived Conversations",
+  "description": "Browse, search, filter by tags, and restore archived Antigravity conversations from the left sidebar or auxiliary side pane.",
+  "version": "1.1.0",
+  "author": {
+    "name": "anchend",
+    "url": "https://github.com/anchend"
+  },
+  "homepage": "https://github.com/anchend/antigravity-archived-conversations",
+  "repository": "https://github.com/anchend/antigravity-archived-conversations",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Open the archived conversations panel and sync the latest list",
+    "Search my archived conversations by keyword or tag",
+    "Restore my most recently archived conversation"
+  ]
+}

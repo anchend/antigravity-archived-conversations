@@ -1,0 +1,11 @@
+{
+  "archived-conversations-sync": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "node scripts/manage-archived.mjs hook-sync",
+        "timeout": 5
+      }
+    ]
+  }
+}
