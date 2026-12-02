@@ -2,7 +2,9 @@
 
 > **English** | [简体中文](./README.zh-CN.md)
 
-A native **MCP App UI plugin** for **Google Antigravity 2.0** that adds a dedicated **Archived Conversations** view to both the **left sidebar (full-page)** and the **right auxiliary side pane** — with instant search, **tag filtering**, batch unarchive, Markdown export, and automatic light/dark theming.
+A native **MCP App UI plugin** for **Google Antigravity 2.0** that adds a dedicated **Archived Conversations** view to both the **left sidebar (full-page)** and the **right auxiliary side pane** — with instant search, **tag & project filtering**, **inline tag editing**, batch unarchive, Markdown export, and automatic light/dark theming.
+
+![Antigravity Archived Conversations Preview](./assets/preview.png)
 
 Built 100% on Antigravity's official **MCP Apps** protocol and **ConversationService** API — zero internal database hacking, zero tokens written to disk, and **zero runtime dependencies** (`dist/` is pre-bundled, so `git clone` works out of the box).
 
@@ -13,9 +15,10 @@ Built 100% on Antigravity's official **MCP Apps** protocol and **ConversationSer
 - **Dual Native Entrypoints**:
   - **Left Sidebar (`global`)**: Full-page archived conversations browser accessible anytime.
   - **Right Side Pane (`aux_pane`)**: Open from the `+` menu or via chat, with live one-click actions.
-- **Tag & Status Filtering**:
-  - Filter archived threads by any conversation tag (`#tag`) with live counts, or by **Pinned**, **Starred**, and **Untagged**.
-  - Click any tag pill on a card to filter instantly; combine freely with keyword search and sorting.
+- **Tag & Project Filtering + Inline Tag Editing**:
+  - Filter archived threads by any conversation tag (`#tag`) with live counts, by **Project / Outside of Project**, or by **Pinned**, **Starred**, and **Untagged**.
+  - Edit or add tags directly inside any conversation card (with quick-add suggestions from existing tags) and sync back to `ConversationService`.
+  - Click any tag or project pill on a card to filter instantly; combine freely with keyword search and sorting.
 - **One-Click & Batch Restore**:
   - Unarchive single or multiple selected conversations back to the main sidebar list directly from the side pane.
   - Post clickable `conversation://` links into the active chat to jump straight into an archived thread.

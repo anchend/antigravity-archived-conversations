@@ -32,7 +32,7 @@ const fixture = {
       pinned: true,
       starred: false,
       tags: ['automation', 'ci'],
-      projectId: '',
+      projectId: 'proj-alpha-001',
     },
     {
       id: '22222222-2222-2222-2222-222222222222',
@@ -44,7 +44,7 @@ const fixture = {
       pinned: false,
       starred: true,
       tags: ['ui'],
-      projectId: '',
+      projectId: 'outside-of-project',
     },
   ],
 };
@@ -76,7 +76,7 @@ const requests = [
   { jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} },
   { jsonrpc: '2.0', id: 3, method: 'resources/list', params: {} },
   { jsonrpc: '2.0', id: 4, method: 'resources/read', params: { uri: 'ui://archived-conversations/app.html' } },
-  { jsonrpc: '2.0', id: 5, method: 'tools/call', params: { name: 'open', arguments: { tag: 'ci' } } },
+  { jsonrpc: '2.0', id: 5, method: 'tools/call', params: { name: 'open', arguments: { tag: 'ci', project: 'proj-alpha-001' } } },
   { jsonrpc: '2.0', id: 6, method: 'tools/call', params: { name: 'snapshot', arguments: {} } },
 ];
 
@@ -116,9 +116,13 @@ assert.ok(htmlContent?.text?.includes('<!DOCTYPE html>'), 'Expected full HTML');
 const openRes = responses.get(5)?.result?.structuredContent;
 assert.equal(openRes?.archivedCount, 2);
 assert.equal(openRes?.initialTag, 'ci');
+assert.equal(openRes?.initialProject, 'proj-alpha-001');
 assert.equal(openRes?.tagStats?.tags?.length, 3);
 assert.equal(openRes?.tagStats?.pinnedCount, 1);
 assert.equal(openRes?.tagStats?.starredCount, 1);
+assert.equal(openRes?.projectStats?.length, 2);
+assert.equal(openRes?.projectStats?.[0]?.id, 'proj-alpha-001');
+assert.equal(openRes?.projectStats?.[1]?.isOutside, true);
 
 const snapRes = responses.get(6)?.result?.structuredContent;
 assert.equal(snapRes?.archivedCount, 2);

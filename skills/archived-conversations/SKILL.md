@@ -41,13 +41,23 @@ Triggered by user requests or UI message
 3. Confirm which conversation(s) were restored and include clickable
    `[<title>](conversation://<id>)` links.
 
-### 3. Open a conversation link in chat
+### 3. Update tags on a conversation
+Triggered by user requests or UI message
+`[archived-conversations:tag] <id> <tag1,tag2,...>`:
+
+1. Run `manage-archived.mjs tag <id> "<tag1,tag2,...>"` via `run_command`.
+   This updates `annotations.tags` via `ConversationService/UpdateConversation`
+   and automatically refreshes the cache.
+2. Call `open` on `archived-conversations_ui` with `{}` to update the open side pane.
+3. Confirm the updated tags briefly.
+
+### 4. Open a conversation link in chat
 Triggered by UI message `[archived-conversations:open-link] <id> | <title>`:
 
 1. Reply immediately with a clickable markdown link:
    `[<title>](conversation://<id>)` so the user can open it with one click.
 
-### 4. Permanently delete (confirmation required)
+### 5. Permanently delete (confirmation required)
 Never call `manage-archived.mjs delete` unless the user explicitly asks to
 permanently delete specific conversation(s) and understands deletion cannot be
 undone.

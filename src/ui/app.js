@@ -10,17 +10,20 @@ const I18N = {
     reloadCache: '刷新缓存',
     syncLatest: '同步最新',
     exportMd: '导出 MD',
-    searchPlaceholder: '搜索标题、摘要、标签或 ID…',
+    searchPlaceholder: '搜索标题、摘要、标签、项目或 ID…',
     clearSearch: '清空搜索',
     sortNewest: '最近更新',
     sortOldest: '最早更新',
     sortTitle: '按标题排序',
+    allProjects: (n) => `全部项目 (${n})`,
+    outsideProject: '项目外对话',
+    projectPrefix: (shortId) => `项目 ${shortId}`,
     selectAll: '全选',
     selectedCount: (n) => `已选 ${n} 条`,
     batchRestore: '批量取消归档',
     clearSelection: '清空选择',
     globalBanner:
-      '当前为侧边栏浏览模式，可随时搜索、按标签筛选和复制恢复指令；在任意对话右侧栏打开「Archived」或发送「打开已归档对话面板」支持一键同步与恢复。',
+      '当前为侧边栏浏览模式，可随时搜索、按标签/项目筛选和复制指令；在任意对话右侧栏打开「Archived」或发送「打开已归档对话面板」支持一键同步、打标签与恢复。',
     tagFilterAll: '全部',
     tagFilterPinned: '已置顶',
     tagFilterStarred: '已星标',
@@ -35,7 +38,7 @@ const I18N = {
     emptyTitle: '当前没有已归档对话',
     emptyDesc: '所有对话目前都显示在主列表中。',
     noMatchTitle: '没有匹配的已归档对话',
-    noMatchDesc: (n) => `换个关键词或标签试试，或清除筛选查看全部 ${n} 条记录。`,
+    noMatchDesc: (n) => `换个关键词、标签或项目试试，或清除筛选查看全部 ${n} 条记录。`,
     syncMeta: (dt, rel, total) => `上次同步：${dt}（${rel}） | 总对话 ${total} 条`,
     notSynced: '尚未同步本地对话列表',
     unknownTime: '未知时间',
@@ -49,17 +52,29 @@ const I18N = {
     restoreTitle: '取消归档并恢复回左侧主列表',
     openLink: '打开链接',
     openLinkTitle: '在当前对话中发送可点击的直达链接',
+    editTags: '标签',
+    editTagsTitle: '为这条对话添加或修改标签',
     copyCmd: '复制恢复指令',
     copyCmdTitle: '复制恢复指令，粘贴到任意对话即可取消归档',
     expand: '详情',
     collapse: '收起',
     convId: '对话 ID',
+    projectLabel: '所属项目',
     copy: '复制',
     createdAt: '创建时间',
     updatedAt: '更新时间',
     autoSummary: '自动摘要',
     tagsLabel: '标签',
     noTags: '无',
+    tagEditorPlaceholder: '输入标签后按回车或点添加（支持逗号分隔）',
+    addTagBtn: '添加',
+    saveTagsBtn: '保存标签',
+    copyTagCmdBtn: '复制打标指令',
+    cancelBtn: '取消',
+    quickTagsLabel: '常用标签：',
+    tagNeedAtLeastOne: '请先添加至少 1 个标签再保存',
+    toastTagSent: (tags) => `已发送标签更新请求：${tags.map((x) => `#${x}`).join(' ')}`,
+    toastTagCopied: '已复制打标指令，粘贴到任意对话发送即可',
     toastReloaded: (n) => `已读取缓存（${n} 条）`,
     toastReloadErr: (e) => `读取缓存失败：${e}`,
     toastGlobalOnly: '当前为侧边栏全局视图，请在对话右侧栏使用一键操作',
@@ -76,6 +91,7 @@ const I18N = {
     toastNoExport: '当前没有可导出的对话',
     selectThis: '选择此对话',
     clickToFilterTag: (t) => `点击按标签「${t}」筛选`,
+    clickToFilterProject: (p) => `点击按项目「${p}」筛选`,
     langToggle: 'EN',
   },
   en: {
@@ -83,17 +99,20 @@ const I18N = {
     reloadCache: 'Reload Cache',
     syncLatest: 'Sync Latest',
     exportMd: 'Copy MD',
-    searchPlaceholder: 'Search title, summary, tags, or ID…',
+    searchPlaceholder: 'Search title, summary, tags, project, or ID…',
     clearSearch: 'Clear search',
     sortNewest: 'Recently Updated',
     sortOldest: 'Oldest Updated',
     sortTitle: 'Title A–Z',
+    allProjects: (n) => `All Projects (${n})`,
+    outsideProject: 'Outside of Project',
+    projectPrefix: (shortId) => `Project ${shortId}`,
     selectAll: 'Select all',
     selectedCount: (n) => `${n} selected`,
     batchRestore: 'Unarchive Selected',
     clearSelection: 'Clear',
     globalBanner:
-      'Sidebar read-only view: search, filter by tags, or copy restore prompts anytime. Open "Archived" in the side pane of any chat for one-click sync and restore.',
+      'Sidebar read-only view: search, filter by tags or project, or copy commands anytime. Open "Archived" in any chat side pane for one-click sync, tagging, and restore.',
     tagFilterAll: 'All',
     tagFilterPinned: 'Pinned',
     tagFilterStarred: 'Starred',
@@ -108,7 +127,7 @@ const I18N = {
     emptyTitle: 'No archived conversations',
     emptyDesc: 'All of your conversations are currently active in the main list.',
     noMatchTitle: 'No matching conversations',
-    noMatchDesc: (n) => `Try a different keyword or tag, or reset filters to view all ${n} archived items.`,
+    noMatchDesc: (n) => `Try a different keyword, tag, or project, or reset filters to view all ${n} items.`,
     syncMeta: (dt, rel, total) => `Last synced: ${dt} (${rel}) | ${total} total chats`,
     notSynced: 'Not synced yet',
     unknownTime: 'Unknown',
@@ -122,17 +141,29 @@ const I18N = {
     restoreTitle: 'Unarchive and restore to the main sidebar list',
     openLink: 'Open Link',
     openLinkTitle: 'Post a clickable conversation link in the current chat',
+    editTags: 'Tags',
+    editTagsTitle: 'Add or edit tags on this conversation',
     copyCmd: 'Copy Restore Cmd',
     copyCmdTitle: 'Copy restore prompt to paste into any conversation',
     expand: 'Details',
     collapse: 'Hide',
     convId: 'Conversation ID',
+    projectLabel: 'Project',
     copy: 'Copy',
     createdAt: 'Created',
     updatedAt: 'Updated',
     autoSummary: 'Summary',
     tagsLabel: 'Tags',
     noTags: 'None',
+    tagEditorPlaceholder: 'Type tags and press Enter (comma-separated)',
+    addTagBtn: 'Add',
+    saveTagsBtn: 'Save Tags',
+    copyTagCmdBtn: 'Copy Tag Cmd',
+    cancelBtn: 'Cancel',
+    quickTagsLabel: 'Quick add:',
+    tagNeedAtLeastOne: 'Add at least 1 tag before saving',
+    toastTagSent: (tags) => `Requested tag update: ${tags.map((x) => `#${x}`).join(' ')}`,
+    toastTagCopied: 'Tag command copied — paste into any chat',
     toastReloaded: (n) => `Cache reloaded (${n} items)`,
     toastReloadErr: (e) => `Reload failed: ${e}`,
     toastGlobalOnly: 'Use the side pane inside a chat for one-click actions',
@@ -149,6 +180,7 @@ const I18N = {
     toastNoExport: 'Nothing to export',
     selectThis: 'Select conversation',
     clickToFilterTag: (t) => `Filter by tag "${t}"`,
+    clickToFilterProject: (p) => `Filter by project "${p}"`,
     langToggle: '中文',
   },
 };
@@ -158,28 +190,37 @@ function detectInitialLang(locale) {
   return raw.startsWith('zh') ? 'zh' : 'en';
 }
 
+function normalizeProjectKey(projectId) {
+  const raw = String(projectId || '').trim();
+  if (!raw || raw === 'outside-of-project') return 'outside-of-project';
+  return raw;
+}
+
 const state = {
   lang: detectInitialLang(),
   langManual: false,
   conversations: [],
   tagStats: { tags: [], pinnedCount: 0, starredCount: 0, untaggedCount: 0 },
+  projectStats: [],
   syncedAt: null,
   totalConversations: 0,
   cacheExists: false,
   error: null,
   query: '',
-  // activeTag: null (all) | '__pinned__' | '__starred__' | '__untagged__' | '<tagName>'
   activeTag: null,
+  activeProject: null,
   sort: 'newest',
   selectedIds: new Set(),
   expandedIds: new Set(),
+  editingTagId: null,
+  tagDrafts: new Map(),
   canMessage: false,
   loading: true,
   busyAction: false,
   toastTimer: null,
 };
 
-const app = new App({ name: 'Archived Conversations', version: '1.1.0' }, {});
+const app = new App({ name: 'Archived Conversations', version: '1.2.0' }, {});
 
 function t() {
   return I18N[state.lang] || I18N.en;
@@ -196,6 +237,13 @@ function escapeHtml(str) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+function formatProjectName(projectId) {
+  const key = normalizeProjectKey(projectId);
+  if (key === 'outside-of-project') return t().outsideProject;
+  const shortId = key.length > 14 ? key.slice(0, 8) : key;
+  return t().projectPrefix(shortId);
 }
 
 function formatDateTime(iso) {
@@ -276,10 +324,38 @@ function computeLocalTagStats(conversations) {
   return { tags, pinnedCount, starredCount, untaggedCount };
 }
 
+function computeLocalProjectStats(conversations) {
+  const counts = new Map();
+  for (const conv of conversations) {
+    const key = normalizeProjectKey(conv.projectId);
+    counts.set(key, (counts.get(key) || 0) + 1);
+  }
+  return Array.from(counts.entries())
+    .map(([id, count]) => ({ id, count, isOutside: id === 'outside-of-project' }))
+    .sort((a, b) => {
+      if (a.isOutside !== b.isOutside) return a.isOutside ? 1 : -1;
+      return b.count - a.count || a.id.localeCompare(b.id);
+    });
+}
+
+function parseTagInput(raw) {
+  return Array.from(
+    new Set(
+      String(raw || '')
+        .split(/[,，\s]+/)
+        .map((x) => x.trim().replace(/^#+/, ''))
+        .filter(Boolean)
+    )
+  );
+}
+
 function applySnapshot(data) {
   if (!data || typeof data !== 'object') return;
   state.conversations = Array.isArray(data.conversations) ? data.conversations : [];
   state.tagStats = data.tagStats || computeLocalTagStats(state.conversations);
+  state.projectStats = Array.isArray(data.projectStats)
+    ? data.projectStats
+    : computeLocalProjectStats(state.conversations);
   state.syncedAt = data.syncedAt || null;
   state.totalConversations =
     typeof data.totalConversations === 'number'
@@ -296,11 +372,16 @@ function applySnapshot(data) {
   if (typeof data.initialTag === 'string' && data.initialTag && !state.activeTag) {
     state.activeTag = data.initialTag;
   }
+  if (typeof data.initialProject === 'string' && data.initialProject && !state.activeProject) {
+    state.activeProject = normalizeProjectKey(data.initialProject);
+  }
 
-  // Drop selected IDs that are no longer archived
   const validIds = new Set(state.conversations.map((c) => c.id));
   for (const id of Array.from(state.selectedIds)) {
     if (!validIds.has(id)) state.selectedIds.delete(id);
+  }
+  if (state.editingTagId && !validIds.has(state.editingTagId)) {
+    state.editingTagId = null;
   }
   state.loading = false;
   render();
@@ -309,6 +390,10 @@ function applySnapshot(data) {
 function getFilteredConversations() {
   const q = state.query.trim().toLowerCase();
   let list = state.conversations;
+
+  if (state.activeProject) {
+    list = list.filter((c) => normalizeProjectKey(c.projectId) === state.activeProject);
+  }
 
   if (state.activeTag === '__pinned__') {
     list = list.filter((c) => Boolean(c.pinned));
@@ -325,7 +410,16 @@ function getFilteredConversations() {
 
   if (q) {
     list = list.filter((c) => {
-      const hay = [c.title, c.summary, c.id, ...(c.tags || [])].join(' ').toLowerCase();
+      const hay = [
+        c.title,
+        c.summary,
+        c.id,
+        normalizeProjectKey(c.projectId),
+        formatProjectName(c.projectId),
+        ...(c.tags || []),
+      ]
+        .join(' ')
+        .toLowerCase();
       return hay.includes(q);
     });
   }
@@ -406,6 +500,26 @@ function exportFilteredMarkdown() {
   copyText(lines.join('\n'), t().toastCopiedMd(list.length));
 }
 
+function renderProjectSelect() {
+  const sel = el('project-select');
+  if (!sel) return;
+  const projects = state.projectStats || [];
+  if (state.loading || !state.cacheExists || projects.length <= 1) {
+    sel.style.display = 'none';
+    return;
+  }
+  sel.style.display = 'inline-block';
+  const optionsHtml = [
+    `<option value="">${escapeHtml(t().allProjects(state.conversations.length))}</option>`,
+    ...projects.map((p) => {
+      const label = `${formatProjectName(p.id)} (${p.count})`;
+      const selected = state.activeProject === p.id ? ' selected' : '';
+      return `<option value="${escapeHtml(p.id)}"${selected}>${escapeHtml(label)}</option>`;
+    }),
+  ];
+  sel.innerHTML = optionsHtml.join('');
+}
+
 function renderStaticChrome() {
   const s = t();
   document.documentElement.lang = state.lang === 'zh' ? 'zh-CN' : 'en';
@@ -455,6 +569,8 @@ function renderStaticChrome() {
     sortSelect.options[2].textContent = s.sortTitle;
   }
 
+  renderProjectSelect();
+
   const selectAllWrap = el('select-all-wrap');
   if (selectAllWrap) {
     selectAllWrap.style.display = state.canMessage ? 'inline-flex' : 'none';
@@ -480,31 +596,28 @@ function renderTagBar() {
   const s = t();
   const stats = state.tagStats || computeLocalTagStats(state.conversations);
   const chips = [
-    { key: null, label: s.tagFilterAll, count: state.conversations.length, kind: 'system' },
+    { key: null, label: s.tagFilterAll, count: state.conversations.length },
   ];
 
   if (stats.pinnedCount > 0) {
-    chips.push({ key: '__pinned__', label: s.tagFilterPinned, count: stats.pinnedCount, kind: 'status' });
+    chips.push({ key: '__pinned__', label: s.tagFilterPinned, count: stats.pinnedCount });
   }
   if (stats.starredCount > 0) {
-    chips.push({ key: '__starred__', label: s.tagFilterStarred, count: stats.starredCount, kind: 'status' });
+    chips.push({ key: '__starred__', label: s.tagFilterStarred, count: stats.starredCount });
   }
 
   for (const tag of stats.tags || []) {
-    chips.push({ key: tag.name, label: `#${tag.name}`, count: tag.count, kind: 'tag' });
+    chips.push({ key: tag.name, label: `#${tag.name}`, count: tag.count });
   }
 
-  // Show Untagged chip when there are custom tags so users can separate tagged vs untagged
   if ((stats.tags || []).length > 0 && stats.untaggedCount > 0) {
     chips.push({
       key: '__untagged__',
       label: s.tagFilterUntagged,
       count: stats.untaggedCount,
-      kind: 'status',
     });
   }
 
-  // Always show the bar if there are at least 2 chips (All + at least one tag/status)
   if (chips.length <= 1) {
     bar.style.display = 'none';
     return;
@@ -524,6 +637,50 @@ function renderTagBar() {
       </button>`;
     })
     .join('');
+}
+
+function renderTagEditorHtml(conv) {
+  const s = t();
+  const draft = state.tagDrafts.get(conv.id) || [...(conv.tags || [])];
+  const existingSuggestions = (state.tagStats?.tags || [])
+    .map((x) => x.name)
+    .filter((name) => !draft.some((d) => d.toLowerCase() === name.toLowerCase()))
+    .slice(0, 6);
+
+  const draftChips = draft.length
+    ? draft
+        .map(
+          (tg) =>
+            `<span class="edit-chip">#${escapeHtml(tg)}<button type="button" class="edit-chip-rm" data-action="rm-draft-tag" data-id="${escapeHtml(conv.id)}" data-tag="${escapeHtml(tg)}" aria-label="Remove">×</button></span>`
+        )
+        .join('')
+    : `<span class="edit-empty">${escapeHtml(s.noTags)}</span>`;
+
+  const suggestHtml = existingSuggestions.length
+    ? `<div class="tag-suggestions">
+         <span class="suggest-label">${escapeHtml(s.quickTagsLabel)}</span>
+         ${existingSuggestions
+           .map(
+             (tg) =>
+               `<button type="button" class="tag clickable" data-action="pick-draft-tag" data-id="${escapeHtml(conv.id)}" data-tag="${escapeHtml(tg)}">+ #${escapeHtml(tg)}</button>`
+           )
+           .join('')}
+       </div>`
+    : '';
+
+  return `
+    <div class="tag-editor" data-id="${escapeHtml(conv.id)}">
+      <div class="edit-chips">${draftChips}</div>
+      <div class="edit-input-row">
+        <input type="text" class="tag-input" data-id="${escapeHtml(conv.id)}" placeholder="${escapeHtml(s.tagEditorPlaceholder)}" autocomplete="off" />
+        <button type="button" class="btn sm" data-action="add-draft-tag" data-id="${escapeHtml(conv.id)}">${escapeHtml(s.addTagBtn)}</button>
+      </div>
+      ${suggestHtml}
+      <div class="edit-footer">
+        <button type="button" class="btn primary sm" data-action="save-tags" data-id="${escapeHtml(conv.id)}">${escapeHtml(state.canMessage ? s.saveTagsBtn : s.copyTagCmdBtn)}</button>
+        <button type="button" class="btn ghost sm" data-action="cancel-tags" data-id="${escapeHtml(conv.id)}">${escapeHtml(s.cancelBtn)}</button>
+      </div>
+    </div>`;
 }
 
 function render() {
@@ -553,11 +710,11 @@ function render() {
   const clearBtn = el('btn-clear-search');
   if (clearBtn) clearBtn.style.display = state.query ? 'inline-flex' : 'none';
 
-  // Active filter summary strip
   const filterStatus = el('filter-status');
   if (filterStatus) {
-    if (state.activeTag || state.query.trim()) {
+    if (state.activeProject || state.activeTag || state.query.trim()) {
       const parts = [];
+      if (state.activeProject) parts.push(formatProjectName(state.activeProject));
       if (state.activeTag) parts.push(getActiveTagLabel());
       if (state.query.trim()) parts.push(`"${state.query.trim()}"`);
       filterStatus.style.display = 'flex';
@@ -570,7 +727,6 @@ function render() {
     }
   }
 
-  // Select all checkbox state
   const selectAllCb = el('select-all-cb');
   if (selectAllCb) {
     const visibleSelected = filtered.filter((c) => state.selectedIds.has(c.id)).length;
@@ -578,7 +734,6 @@ function render() {
     selectAllCb.indeterminate = visibleSelected > 0 && visibleSelected < filtered.length;
   }
 
-  // Batch bar
   const batchBar = el('batch-bar');
   const batchCount = el('batch-count');
   if (batchBar && batchCount) {
@@ -627,10 +782,20 @@ function render() {
     return;
   }
 
+  const showProjectBadges = (state.projectStats || []).length > 1;
+
   container.innerHTML = filtered
     .map((c) => {
       const checked = state.selectedIds.has(c.id);
       const expanded = state.expandedIds.has(c.id);
+      const editingTags = state.editingTagId === c.id;
+      const projKey = normalizeProjectKey(c.projectId);
+      const projName = formatProjectName(projKey);
+
+      const projectBadgeHtml = showProjectBadges
+        ? `<button type="button" class="tag project clickable${state.activeProject === projKey ? ' active' : ''}" data-action="filter-project" data-project="${escapeHtml(projKey)}" title="${escapeHtml(s.clickToFilterProject(projName))}">${escapeHtml(projName)}</button>`
+        : '';
+
       const tagsHtml = (c.tags || [])
         .map((tg) => {
           const activeTag =
@@ -638,7 +803,9 @@ function render() {
           return `<button type="button" class="tag clickable${activeTag ? ' active' : ''}" data-action="filter-tag" data-tag="${escapeHtml(tg)}" title="${escapeHtml(s.clickToFilterTag(tg))}">#${escapeHtml(tg)}</button>`;
         })
         .join('');
+
       const badgesHtml = [
+        projectBadgeHtml,
         c.pinned
           ? `<button type="button" class="tag accent clickable" data-action="filter-tag" data-tag="__pinned__">${escapeHtml(s.pinned)}</button>`
           : '',
@@ -672,6 +839,7 @@ function render() {
                   ${badgesHtml}
                 </div>
                 <div class="card-actions">
+                  <button class="btn sm${editingTags ? ' primary' : ''}" data-action="edit-tags" data-id="${escapeHtml(c.id)}" title="${escapeHtml(s.editTagsTitle)}">${escapeHtml(s.editTags)}</button>
                   ${
                     state.canMessage
                       ? `<button class="btn primary sm" data-action="unarchive" data-id="${escapeHtml(c.id)}" title="${escapeHtml(s.restoreTitle)}">${escapeHtml(s.restore)}</button>
@@ -683,10 +851,12 @@ function render() {
               </div>
             </div>
           </div>
+          ${editingTags ? renderTagEditorHtml(c) : ''}
           ${
             expanded
               ? `<div class="card-detail">
                    <div class="detail-row"><span class="detail-label">${escapeHtml(s.convId)}</span><code class="detail-code">${escapeHtml(c.id)}</code><button class="btn ghost xs" data-action="copy-id" data-id="${escapeHtml(c.id)}">${escapeHtml(s.copy)}</button></div>
+                   <div class="detail-row"><span class="detail-label">${escapeHtml(s.projectLabel)}</span><code class="detail-code">${escapeHtml(projKey)}</code></div>
                    <div class="detail-row"><span class="detail-label">${escapeHtml(s.createdAt)}</span><span>${escapeHtml(formatDateTime(c.createTime))}</span></div>
                    <div class="detail-row"><span class="detail-label">${escapeHtml(s.updatedAt)}</span><span>${escapeHtml(formatDateTime(c.updateTime))}</span></div>
                    <div class="detail-row"><span class="detail-label">${escapeHtml(s.tagsLabel)}</span><span>${(c.tags || []).length ? escapeHtml(c.tags.map((tg) => `#${tg}`).join(', ')) : escapeHtml(s.noTags)}</span></div>
@@ -697,6 +867,19 @@ function render() {
         </article>`;
     })
     .join('');
+}
+
+function addTagsToDraft(id, rawValue) {
+  const newTags = parseTagInput(rawValue);
+  if (newTags.length === 0) return;
+  const current = state.tagDrafts.get(id) || [];
+  const merged = [...current];
+  for (const tg of newTags) {
+    if (!merged.some((x) => x.toLowerCase() === tg.toLowerCase())) {
+      merged.push(tg);
+    }
+  }
+  state.tagDrafts.set(id, merged);
 }
 
 function bindEvents() {
@@ -712,6 +895,11 @@ function bindEvents() {
       searchInput.value = '';
       searchInput.focus();
     }
+    render();
+  });
+
+  el('project-select')?.addEventListener('change', (e) => {
+    state.activeProject = e.target.value || null;
     render();
   });
 
@@ -752,6 +940,7 @@ function bindEvents() {
   el('filter-status')?.addEventListener('click', (e) => {
     if (e.target.closest('#btn-reset-filters')) {
       state.activeTag = null;
+      state.activeProject = null;
       state.query = '';
       if (searchInput) searchInput.value = '';
       render();
@@ -791,6 +980,19 @@ function bindEvents() {
     render();
   });
 
+  el('list-container')?.addEventListener('keydown', (e) => {
+    const input = e.target.closest('.tag-input');
+    if (!input) return;
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const id = input.dataset.id;
+      addTagsToDraft(id, input.value);
+      render();
+      const nextInput = document.querySelector(`.tag-input[data-id="${CSS.escape(id)}"]`);
+      if (nextInput) nextInput.focus();
+    }
+  });
+
   el('list-container')?.addEventListener('click', (e) => {
     const btn = e.target.closest('button[data-action]');
     if (!btn) return;
@@ -803,11 +1005,66 @@ function bindEvents() {
       return;
     }
 
+    if (action === 'filter-project') {
+      const projVal = btn.dataset.project || null;
+      state.activeProject = state.activeProject === projVal ? null : projVal;
+      render();
+      return;
+    }
+
     const id = btn.dataset.id;
     const item = state.conversations.find((c) => c.id === id);
     if (!item) return;
 
-    if (action === 'toggle-detail') {
+    if (action === 'edit-tags') {
+      if (state.editingTagId === id) {
+        state.editingTagId = null;
+      } else {
+        state.editingTagId = id;
+        state.tagDrafts.set(id, [...(item.tags || [])]);
+      }
+      render();
+      if (state.editingTagId === id) {
+        const input = document.querySelector(`.tag-input[data-id="${CSS.escape(id)}"]`);
+        if (input) input.focus();
+      }
+    } else if (action === 'cancel-tags') {
+      state.editingTagId = null;
+      render();
+    } else if (action === 'add-draft-tag') {
+      const input = document.querySelector(`.tag-input[data-id="${CSS.escape(id)}"]`);
+      if (input) addTagsToDraft(id, input.value);
+      render();
+      const nextInput = document.querySelector(`.tag-input[data-id="${CSS.escape(id)}"]`);
+      if (nextInput) nextInput.focus();
+    } else if (action === 'pick-draft-tag') {
+      addTagsToDraft(id, btn.dataset.tag || '');
+      render();
+    } else if (action === 'rm-draft-tag') {
+      const target = String(btn.dataset.tag || '').toLowerCase();
+      const current = state.tagDrafts.get(id) || [];
+      state.tagDrafts.set(
+        id,
+        current.filter((x) => x.toLowerCase() !== target)
+      );
+      render();
+    } else if (action === 'save-tags') {
+      const input = document.querySelector(`.tag-input[data-id="${CSS.escape(id)}"]`);
+      if (input && input.value.trim()) addTagsToDraft(id, input.value);
+      const finalTags = state.tagDrafts.get(id) || [];
+      if (finalTags.length === 0) {
+        showToast(t().tagNeedAtLeastOne, true);
+        return;
+      }
+      const cmd = `[archived-conversations:tag] ${id} ${finalTags.join(',')}\nUpdate tags on conversation "${item.title}" and refresh the panel.`;
+      state.editingTagId = null;
+      render();
+      if (state.canMessage) {
+        sendActionMessage(cmd, t().toastTagSent(finalTags));
+      } else {
+        copyText(cmd, t().toastTagCopied);
+      }
+    } else if (action === 'toggle-detail') {
       if (state.expandedIds.has(id)) state.expandedIds.delete(id);
       else state.expandedIds.add(id);
       render();
@@ -841,6 +1098,9 @@ app.ontoolinput = ({ arguments: args }) => {
   }
   if (typeof args?.tag === 'string' && args.tag) {
     state.activeTag = args.tag;
+  }
+  if (typeof args?.project === 'string' && args.project) {
+    state.activeProject = normalizeProjectKey(args.project);
   }
 };
 

@@ -53,6 +53,30 @@ function buildTagStats(conversations) {
   return { tags, pinnedCount, starredCount, untaggedCount };
 }
 
+function normalizeProjectKey(projectId) {
+  const raw = String(projectId || '').trim();
+  if (!raw || raw === 'outside-of-project') return 'outside-of-project';
+  return raw;
+}
+
+function buildProjectStats(conversations) {
+  const counts = new Map();
+  for (const conv of conversations) {
+    const key = normalizeProjectKey(conv.projectId);
+    counts.set(key, (counts.get(key) || 0) + 1);
+  }
+  return Array.from(counts.entries())
+    .map(([id, count]) => ({
+      id,
+      count,
+      isOutside: id === 'outside-of-project',
+    }))
+    .sort((a, b) => {
+      if (a.isOutside !== b.isOutside) return a.isOutside ? 1 : -1;
+      return b.count - a.count || a.id.localeCompare(b.id);
+    });
+}
+
 function readCache() {
   try {
     if (!fs.existsSync(CACHE_PATH)) {
@@ -63,6 +87,7 @@ function readCache() {
         archivedCount: 0,
         conversations: [],
         tagStats: { tags: [], pinnedCount: 0, starredCount: 0, untaggedCount: 0 },
+        projectStats: [],
         cacheExists: false,
       };
     }
@@ -79,6 +104,7 @@ function readCache() {
       archivedCount: conversations.length,
       conversations,
       tagStats: buildTagStats(conversations),
+      projectStats: buildProjectStats(conversations),
       cacheExists: true,
     };
   } catch (err) {
@@ -89,6 +115,7 @@ function readCache() {
       archivedCount: 0,
       conversations: [],
       tagStats: { tags: [], pinnedCount: 0, starredCount: 0, untaggedCount: 0 },
+      projectStats: [],
       cacheExists: false,
       error: String(err?.message || err),
     };
@@ -102,7 +129,7 @@ function readAppHtml() {
 
 const server = new McpServer({
   name: 'archived-conversations',
-  version: '1.1.0',
+  version: '1.2.0',
 });
 
 registerAppResource(
@@ -110,7 +137,8 @@ registerAppResource(
   'Archived Conversations Viewer',
   APP_URI,
   {
-    description: 'Interactive viewer for archived Antigravity conversations with search and tag filters',
+    description:
+      'Interactive viewer for archived Antigravity conversations with search, tag/project filters, and inline tag editing',
     mimeType: RESOURCE_MIME_TYPE,
     _meta: {
       ui: {
@@ -140,10 +168,11 @@ registerAppTool(
   {
     title: 'Archived Conversations',
     description:
-      'Open the Archived Conversations interactive panel to browse, search, filter by tags, and restore archived Antigravity conversations.',
+      'Open the Archived Conversations interactive panel to browse, search, filter by tags or projects, edit tags, and restore archived Antigravity conversations.',
     inputSchema: {
       query: z.string().optional().describe('Optional initial search keyword'),
       tag: z.string().optional().describe('Optional initial tag filter'),
+      project: z.string().optional().describe('Optional initial projectId filter'),
     },
     _meta: {
       ui: {
@@ -161,6 +190,7 @@ registerAppTool(
     const snapshot = readCache();
     const initialQuery = typeof args?.query === 'string' ? args.query.trim() : '';
     const initialTag = typeof args?.tag === 'string' ? args.tag.trim() : '';
+    const initialProject = typeof args?.project === 'string' ? args.project.trim() : '';
     const summaryText = snapshot.cacheExists
       ? `Loaded ${snapshot.archivedCount} archived conversation(s) (last synced: ${snapshot.syncedAt || 'unknown'}).`
       : 'Archived conversation cache has not been synced yet. Run the sync script to populate it.';
@@ -171,6 +201,7 @@ registerAppTool(
         ...snapshot,
         initialQuery,
         initialTag,
+        initialProject,
       },
     };
   }

@@ -472,6 +472,102 @@ const html = `<!DOCTYPE html>
       color: var(--accent-text);
     }
 
+    .tag.project {
+      background: transparent;
+      border-color: var(--border-2);
+      color: var(--text-2);
+    }
+
+    .tag-editor {
+      border-top: 1px solid var(--border-1);
+      padding: 10px 13px 12px;
+      background: var(--bg-1);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .edit-chips {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .edit-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      background: var(--accent-bg);
+      border: 1px solid var(--accent-border);
+      color: var(--accent-text);
+    }
+
+    .edit-chip-rm {
+      border: none;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+      padding: 0 2px;
+      font-size: 13px;
+      line-height: 1;
+      opacity: 0.75;
+    }
+
+    .edit-chip-rm:hover {
+      opacity: 1;
+    }
+
+    .edit-empty {
+      font-size: 11.5px;
+      color: var(--text-3);
+    }
+
+    .edit-input-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tag-input {
+      flex: 1;
+      min-width: 0;
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border-1);
+      background: var(--bg-2);
+      color: var(--text-1);
+      font: inherit;
+      font-size: 12px;
+      outline: none;
+    }
+
+    .tag-input:focus {
+      border-color: var(--ring);
+    }
+
+    .tag-suggestions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .suggest-label {
+      font-size: 11px;
+      color: var(--text-3);
+    }
+
+    .edit-footer {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
     .card-actions {
       display: flex;
       align-items: center;
@@ -664,6 +760,7 @@ const html = `<!DOCTYPE html>
         <input id="search-input" class="search-input" type="text" placeholder="Search…" autocomplete="off" />
         <button id="btn-clear-search" class="clear-btn" aria-label="Clear">×</button>
       </div>
+      <select id="project-select" class="sort-select" style="display:none" aria-label="Filter by project"></select>
       <select id="sort-select" class="sort-select" aria-label="Sort">
         <option value="newest">Recently Updated</option>
         <option value="oldest">Oldest Updated</option>

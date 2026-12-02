@@ -126,6 +126,13 @@ async function setArchivedFlag(cfg, ids, archived) {
   return results;
 }
 
+async function setConversationTags(cfg, conversationId, tags) {
+  await callConversationService(cfg, 'UpdateConversation', {
+    conversationId,
+    annotations: { tags },
+  });
+}
+
 async function deleteConversations(cfg, ids) {
   const results = [];
   for (const id of ids) {
@@ -198,6 +205,45 @@ async function main() {
           ok: results.every((r) => r.ok),
           action: command,
           results,
+          archivedCount: snapshot.archivedCount,
+          syncedAt: snapshot.syncedAt,
+        },
+        null,
+        2
+      )
+    );
+    return;
+  }
+
+  if (command === 'tag') {
+    const conversationId = args[0];
+    const rawTags = args.slice(1).join(',');
+    const tags = Array.from(
+      new Set(
+        rawTags
+          .split(/[,，\s]+/)
+          .map((t) => t.trim().replace(/^#+/, ''))
+          .filter(Boolean)
+      )
+    );
+    if (!conversationId || tags.length === 0) {
+      console.error(
+        JSON.stringify({
+          ok: false,
+          error: 'Usage: manage-archived.mjs tag <conversationId> <tag1,tag2,...>',
+        })
+      );
+      process.exit(1);
+    }
+    await setConversationTags(cfg, conversationId, tags);
+    const { snapshot } = await syncArchived(cfg, dataDir);
+    console.log(
+      JSON.stringify(
+        {
+          ok: true,
+          action: 'tag',
+          conversationId,
+          tags,
           archivedCount: snapshot.archivedCount,
           syncedAt: snapshot.syncedAt,
         },
